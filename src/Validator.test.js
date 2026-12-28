@@ -1174,6 +1174,30 @@ describe('the validator', () => {
 					},
 				});
 			});
+
+			it('should disable check when newline is false', () => {
+				const withNewline = __fromFixtures('newlines.endoffile.valid.fixture');
+				const withoutNewline = __fromFixtures('newlines.endoffile.invalid.less.fixture');
+				const withMultipleNewlines = __fromFixtures('newlines.endoffile.invalid.much.fixture');
+				const validator = new Validator({newline: false});
+
+				validator.validate(withNewline);
+				validator.validate(withoutNewline);
+				validator.validate(withMultipleNewlines);
+
+				expect(validator.getInvalidFiles()).toEqual({});
+			});
+
+			it('should disable check when newline is undefined', () => {
+				const withNewline = __fromFixtures('newlines.endoffile.valid.fixture');
+				const withoutNewline = __fromFixtures('newlines.endoffile.invalid.less.fixture');
+				const validator = new Validator({newline: undefined});
+
+				validator.validate(withNewline);
+				validator.validate(withoutNewline);
+
+				expect(validator.getInvalidFiles()).toEqual({});
+			});
 		});
 
 		// Newlines maximum

@@ -149,6 +149,7 @@ class Validator {
 	_cleanUp() {
 		this._path = null;
 		this._settings = null;
+		this._disallowNewlinesEOF = false;
 		this._data = undefined;
 		this._lines = null;
 		this._ignoredLines = null;
@@ -170,6 +171,7 @@ class Validator {
 	_loadSettings() {
 		// Initially the users options are the current settings:
 		this._settings = {...this._options};
+		this._disallowNewlinesEOF = false;
 		this._loadSettingsRCconfig();
 		this._loadSettingsEditorconfig();
 	}
@@ -253,6 +255,13 @@ class Validator {
 								// The 'indent_style' property value isn't
 								// equal to the expected setting value:
 								this._settings[MAPPINGS[key].name] = config[key] + 's';
+								break;
+							case 'insert_final_newline':
+								// EditorConfig's `insert_final_newline = false` requires no final
+								// newline, whereas lintspaces' `newline = false` disables the check.
+								// See: Issue #49
+								this._settings[MAPPINGS[key].name] = config[key];
+								this._disallowNewlinesEOF = config[key] === false;
 								break;
 							default:
 								this._settings[MAPPINGS[key].name] = config[key];
@@ -425,11 +434,19 @@ class Validator {
 	 * @private
 	 */
 	_validateNewlinesEOF() {
-		if (!this._settings.newline) {
+		if (!this._settings.newline && !this._disallowNewlinesEOF) {
 			return;
 		}
 
 		const index = this._lines.length - 1;
+
+		if (this._disallowNewlinesEOF) {
+			if (index > 0 && this._lines[index].length === 0) {
+				this._report(MESSAGES.NEWLINE_AMOUNT, index + 1);
+			}
+
+			return;
+		}
 
 		// Check last line:
 		if (this._lines[index].length > 0) {

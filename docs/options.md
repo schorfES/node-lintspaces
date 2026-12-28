@@ -166,7 +166,7 @@ editorconfig: '.editorconfig';
 
 The following .editorconfig values are supported:
 
-- `insert_final_newline` will check if a newline is set
+- `insert_final_newline` will check if a newline is set (`true`) or omitted (`false`) at the end of the file
 - `indent_style` will check the indentation
 - `indent_size` will check the amount of spaces
 - `trim_trailing_whitespace` will check for useless whitespaces
